@@ -22,3 +22,12 @@ sources:
     schema: "{{ 'new_mktg_dev' if target.name == 'dev' else 'new_mktg_prod' }}"
     tables:
       - name: email_mktg_raw
+
+  # Milestone 1: generator + processor raw tables (Postgres + Mongo)
+  - name: real_time
+    database: "{{ target.database }}"
+    schema: RAW_EXT
+    tables:
+      - name: orders_raw
+      - name: order_details_raw
+      - name: chat_logs_raw

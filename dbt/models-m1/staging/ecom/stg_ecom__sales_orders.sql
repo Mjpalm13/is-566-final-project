@@ -3,6 +3,8 @@ with
 base as (
 
     select * from {{ ref('base_ecom__sales_orders') }}
+    union all
+    select * from {{ ref('base_real_time__sales_orders') }}
 
 ),
 
