@@ -1,12 +1,16 @@
 -- ============================================================================
 -- Milestone 1: Create Raw Tables
 -- ============================================================================
--- Run these statements in your Snowflake worksheet.
--- Make sure you've set your database, schema, and warehouse first:
+-- Run these statements in Snowflake (Snowsight or VS Code Snowflake extension).
+-- These USE statements are safe to commit (no secrets) and make the script
+-- runnable end-to-end in one click.
 --
---   USE WAREHOUSE <your_warehouse>;
---   USE DATABASE <your_database>;
---   USE SCHEMA RAW_EXT;
+-- If you're using a different role/warehouse/database, update them here.
+USE ROLE COYOTE_ROLE;
+USE WAREHOUSE COYOTE_WH;
+USE DATABASE COYOTE_DB;
+CREATE SCHEMA IF NOT EXISTS RAW_EXT;
+USE SCHEMA RAW_EXT;
 --
 -- The processor will automatically create the stages (orders_stage,
 -- order_details_stage, chat_stage) when it runs, so you only need

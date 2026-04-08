@@ -52,7 +52,7 @@ LIST @raw_ext.chat_stage;
 -- SUCCESS: All 4 models have rows > 0.
 -- stg_ecom__sales_orders should have the most (legacy + new data).
 
-SELECT 'stg_ecom__sales_orders' AS model, COUNT(*) AS rows FROM dbt_dev.stg_ecom__sales_orders
+SELECT 'stg_ecom__sales_orders' AS model, COUNT(*) AS row_count FROM dbt_dev.stg_ecom__sales_orders
 UNION ALL
 SELECT 'stg_real_time__chat_logs', COUNT(*) FROM dbt_dev.stg_real_time__chat_logs
 UNION ALL
