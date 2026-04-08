@@ -37,3 +37,9 @@ models:
                 field: sales_order_id
 
   - name: stg_adventure_db__products
+
+  - name: int_sales_order_with_customers
+    description: >
+      Denormalized sales orders with customer attributes for Snowsight dashboards
+      (e.g. sales over time and by country).
+
