@@ -32,6 +32,7 @@ flowchart LR
   STG --> INT["dbt intermediate<br/>int_web_analytics_with_customers"]
 
   DBC["dbt Cloud<br/>Scheduled build and PR CI"] --> DBT
+```
 
 ## Repository map
 
