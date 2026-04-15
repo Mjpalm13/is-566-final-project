@@ -30,11 +30,11 @@ The free Developer tier only allows one project. You need to delete your lab pro
 
 1. When prompted, select **GitHub** as your Git provider. Your GitHub integration should still be authorized from the lab — if not, re-authorize it.
 2. Select your `is-566-11-final-project` repository.
-3. Set the **Project subdirectory** to `dbt/` (this tells dbt Cloud where your `dbt_project.yml` lives relative to the repo root).
+3. Set the **Project subdirectory** to `dbt` (this tells dbt Cloud where your `dbt_project.yml` lives relative to the repo root).
 4. Click **Save**.
 
 > [!IMPORTANT]
-> The subdirectory must be `dbt/`, not `dbt` or `/dbt/`. This is the relative path from your repository root to the folder containing `dbt_project.yml`.
+> Use `dbt` with **no trailing slash**. dbt Cloud rejects subdirectory paths that end with `/` (you’ll see a validation error like “Path should not end with a slash”).
 
 📷 **Screenshot checkpoint:** Take a screenshot showing the GitHub integration connected to your final project repo.
 
@@ -144,7 +144,7 @@ If everything looks good, you're done with dbt Cloud setup.
 
 **"Project subdirectory not found":**
 - Ensure `dbt/dbt_project.yml` exists in your repository at the path you specified.
-- The subdirectory is relative to the repo root. If your structure is `repo/dbt/dbt_project.yml`, the subdirectory is `dbt/`.
+- The subdirectory is relative to the repo root. If your structure is `repo/dbt/dbt_project.yml`, the subdirectory is `dbt`.
 
 **Can't delete old project:**
 - Delete all jobs in the project first (**Deploy > Jobs**), then try deleting the project again.

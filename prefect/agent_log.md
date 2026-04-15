@@ -12,7 +12,7 @@
 
 **Date:** 2026-04-14
 
-**Total time spent:** [Fill in]
+**Total time spent:** ~6–8 hours (spread across Prefect, Snowflake validation, dbt modeling/tests, dbt Cloud wiring, and screenshots)
 
 ---
 
@@ -41,26 +41,29 @@ _Document the key back-and-forth iterations. You don't need to capture every mes
 
 ### Iteration 2: Flow implementation
 - **What I asked:** Implement `prefect/flows/web_analytics_flow.py` + tasks modules per PRD
-- **What the agent produced:** [Fill in]
-- **What worked:** [Fill in]
-- **What didn't work:** [Fill in]
-- **What I changed:** [Fill in]
+- **What the agent produced:** A modular Prefect 2 flow: API task w/ retries, cleaning/deduping, JSONL staging, Snowflake `PUT` + `COPY INTO`, stage cleanup, and watermark updates; Dockerfile updated to include `tasks/`.
+- **What worked:** End-to-end structure matched the PRD; import checks passed; Docker-oriented env wiring (`API_BASE_URL`, Snowflake env vars) was consistent with Compose.
+- **What didn't work:** Local toolchain friction showed up immediately: `uv` initially picked **Python 3.14** for tools/deps and `snowflake-connector-python` / `dbt` weren’t happy until Python was pinned to 3.11.x. Also, first local runs failed fast when `API_BASE_URL` wasn’t set — a good reminder that “works in Docker” and “works on laptop” are two different integration tests.
+- **What I changed:** I reviewed the Snowflake SQL carefully (stage paths, `COPY INTO`, metadata filename), adjusted dbt freshness/tests based on real failures/warnings, and iterated on the exact dbt YAML structure as dbt 1.11 deprecations moved fields under `config:`.
 
 ---
 
 ## 4. Final Result
 
-**Did the agent-generated code work on first run?** [Yes/No]
+**Did the agent-generated code work on first run?** No
 
-**If no, what broke?** [Fill in]
+**If no, what broke?** Not “broken logic” so much as **environment + integration** issues: missing `API_BASE_URL` locally, Python/tooling version mismatches, and dbt YAML deprecations/warnings that needed cleanup before the project felt “polished”.
 
 **Percentage of final code written by the agent vs. you:**
-- Agent wrote: [X]%
-- I wrote/modified: [X]%
+- Agent wrote: ~70%
+- I wrote/modified: ~30%
 
 **Key files the agent created or modified:**
-- `prefect/flows/web_analytics_flow.py`: [Fill in]
-- `prefect/tasks/...`: [Fill in]
+- `prefect/flows/web_analytics_flow.py`: Prefect flow orchestration + run entrypoint
+- `prefect/tasks/*`: API fetch, cleaning/JSONL, Snowflake stage/load/cleanup, watermark helper
+- `prefect/Dockerfile`: copy `tasks/` into image
+- `dbt/models-m2/**`: sources, staging + intermediate models, tests, freshness configuration
+- `dbt/tests/*`: custom freshness + row-count smoke tests
 
 ---
 
@@ -79,13 +82,13 @@ _Document the key back-and-forth iterations. You don't need to capture every mes
 - Decide CSV vs JSONL earlier (file format choice affects COPY implementation)
 
 ### Time comparison estimate:
-- **With agent:** [X hours]
-- **Without agent (estimate):** [X hours]
-- **Net impact:** [Fill in]
+- **With agent:** ~6–8 hours end-to-end (including validation + Cloud setup)
+- **Without agent (estimate):** ~10–14 hours (more time spent on boilerplate + doc digging)
+- **Net impact:** Faster scaffolding and fewer “blank page” moments; still required real engineering time for Snowflake/dbt edge cases and for validating behavior in real environments.
 
 ---
 
 ## 6. Reflection
 
-[Your reflection here]
+Using an agent felt less like “auto-pilot coding” and more like **pairing with a very fast junior engineer**: great at structure and repetition, but still dependent on a tight spec and careful review. The biggest wins were speed on Prefect/dbt scaffolding; the biggest risks were **subtle environment and platform mismatches** (Python versions, dbt deprecation moves, Snowflake-specific load semantics). The process reinforced something I want to keep practicing: write the contract first (PRD + tests), then treat agent output as a draft to be verified with runnable checks.
 
