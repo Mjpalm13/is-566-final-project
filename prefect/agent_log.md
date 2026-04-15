@@ -8,11 +8,11 @@
 
 **Agent tool used:** Cursor (AI coding agent)
 
-**Why this tool?** Integrated with repo context, fast iteration (read/edit/run in one place)
+**Why this tool?** Integrated with repo context and allowed fast iteration (read/edit/run in one place)
 
 **Date:** 2026-04-14
 
-**Total time spent:** ~6–8 hours (spread across Prefect, Snowflake validation, dbt modeling/tests, dbt Cloud wiring, and screenshots)
+**Total time spent:** ~6–8 hours (Prefect flow, Snowflake validation, dbt modeling/tests, dbt Cloud setup, debugging, and screenshots)
 
 ---
 
@@ -30,21 +30,43 @@ Build the Milestone 2 Prefect flow to ingest clickstream data from the Web Analy
 
 ## 3. Iteration Log
 
-_Document the key back-and-forth iterations. You don't need to capture every message, but capture the important turning points._
+_Document the key back-and-forth iterations. Capture the important turning points._
 
 ### Iteration 1: PRD drafted and refined
+
 - **What I asked:** Draft PRD from template and API docs
 - **What the agent produced:** Completed `prefect/prd.md`
-- **What worked:** Clear acceptance criteria + Snowflake stage/table mapping
-- **What didn't work:** Needed extra sections for cleaning rules, folder locations, and incremental design
-- **What I changed:** Added JSONL format, `prefect/tasks/` structure, and Prefect Variable watermark design
+- **What worked:** It gave me a strong starting structure and helped outline the full pipeline clearly
+- **What didn’t work:** The PRD looked complete, but once I started building, I realized it was missing important details (cleaning rules, incremental logic, and file handling specifics)
+- **What I changed:**
+  - Added JSONL format decision
+  - Clarified folder structure (`prefect/tasks/`)
+  - Defined how the watermark should work using Prefect Variables
+
+---
 
 ### Iteration 2: Flow implementation
-- **What I asked:** Implement `prefect/flows/web_analytics_flow.py` + tasks modules per PRD
-- **What the agent produced:** A modular Prefect 2 flow: API task w/ retries, cleaning/deduping, JSONL staging, Snowflake `PUT` + `COPY INTO`, stage cleanup, and watermark updates; Dockerfile updated to include `tasks/`.
-- **What worked:** End-to-end structure matched the PRD; import checks passed; Docker-oriented env wiring (`API_BASE_URL`, Snowflake env vars) was consistent with Compose.
-- **What didn't work:** Local toolchain friction showed up immediately: `uv` initially picked **Python 3.14** for tools/deps and `snowflake-connector-python` / `dbt` weren’t happy until Python was pinned to 3.11.x. Also, first local runs failed fast when `API_BASE_URL` wasn’t set — a good reminder that “works in Docker” and “works on laptop” are two different integration tests.
-- **What I changed:** I reviewed the Snowflake SQL carefully (stage paths, `COPY INTO`, metadata filename), adjusted dbt freshness/tests based on real failures/warnings, and iterated on the exact dbt YAML structure as dbt 1.11 deprecations moved fields under `config:`.
+
+- **What I asked:** Implement `prefect/flows/web_analytics_flow.py` and supporting tasks
+- **What the agent produced:** A modular Prefect flow with API calls, retries, cleaning, JSONL staging, Snowflake load (`PUT` + `COPY INTO`), cleanup, and watermark updates
+
+- **What worked:**  
+  The structure was actually really solid and gave me a strong starting point!
+
+- **What didn’t work:**  
+  This is where most of the real issues showed up:
+  - My local environment broke because `uv` pulled Python 3.14, which didn’t work with Snowflake/dbt
+  - The flow failed immediately because I forgot to set `API_BASE_URL` locally, which slowed me down more than expected
+  - dbt models threw warnings and errors due to YAML structure changes in newer versions
+  - The initial Snowflake `COPY INTO` logic needed adjustments to fully match the stage setup
+
+- **What I changed:**
+  - Pinned Python to 3.11 so dependencies would work correctly
+  - Fixed environment variables for local vs Docker runs
+  - Updated dbt YAML configs to match the newer `config:` structure
+  - Reviewed and corrected Snowflake staging and load logic
+
+**Biggest realization:** The code looked “done,” but getting everything to actually run end-to-end required a lot of debugging and validation.
 
 ---
 
@@ -52,43 +74,65 @@ _Document the key back-and-forth iterations. You don't need to capture every mes
 
 **Did the agent-generated code work on first run?** No
 
-**If no, what broke?** Not “broken logic” so much as **environment + integration** issues: missing `API_BASE_URL` locally, Python/tooling version mismatches, and dbt YAML deprecations/warnings that needed cleanup before the project felt “polished”.
+**If no, what broke?**  
+Not major logic errors, but a combination of environment and integration issues:
+
+- Missing environment variables (`API_BASE_URL`)
+- Python version mismatches
+- dbt configuration warnings/errors
+- Snowflake load details needing refinement
 
 **Percentage of final code written by the agent vs. you:**
+
 - Agent wrote: ~70%
 - I wrote/modified: ~30%
 
 **Key files the agent created or modified:**
-- `prefect/flows/web_analytics_flow.py`: Prefect flow orchestration + run entrypoint
-- `prefect/tasks/*`: API fetch, cleaning/JSONL, Snowflake stage/load/cleanup, watermark helper
-- `prefect/Dockerfile`: copy `tasks/` into image
-- `dbt/models-m2/**`: sources, staging + intermediate models, tests, freshness configuration
-- `dbt/tests/*`: custom freshness + row-count smoke tests
+
+- `prefect/flows/web_analytics_flow.py`: Flow orchestration
+- `prefect/tasks/*`: API fetch, cleaning, staging, loading, watermark logic
+- `prefect/Dockerfile`: Updated to include tasks
+- `dbt/models-m2/**`: Sources, staging/intermediate models, tests
+- `dbt/tests/*`: Freshness + validation tests
 
 ---
 
 ## 5. What I Learned
 
 ### What the agent was good at:
-- Generating Prefect task/flow scaffolding quickly
-- Translating PRD acceptance criteria into concrete code structure
+
+- Quickly generating full pipeline structure
+- Translating a PRD into actual code files
+- Saving time on boilerplate and setup
 
 ### What the agent struggled with:
-- Snowflake-specific staging + `COPY INTO` syntax details
-- Picking the simplest durable watermark mechanism without extra infrastructure
+
+- Snowflake-specific staging and `COPY INTO` details
+- Environment setup (Python versions, local vs Docker differences)
+- dbt configuration updates and deprecations
 
 ### What I would do differently next time:
-- Provide a concrete example of the exact stage path + COPY pattern desired
-- Decide CSV vs JSONL earlier (file format choice affects COPY implementation)
+
+- Test smaller components earlier instead of assuming the full pipeline would work together
+- Define environment requirements (Python version, env variables) before generating code
+- Be more specific in the PRD about exact Snowflake patterns and file formats
 
 ### Time comparison estimate:
-- **With agent:** ~6–8 hours end-to-end (including validation + Cloud setup)
-- **Without agent (estimate):** ~10–14 hours (more time spent on boilerplate + doc digging)
-- **Net impact:** Faster scaffolding and fewer “blank page” moments; still required real engineering time for Snowflake/dbt edge cases and for validating behavior in real environments.
+
+- **With agent:** ~6–8 hours
+- **Without agent:** ~10–14 hours
+- **Net impact:** Faster setup and scaffolding, but still required significant debugging and validation
 
 ---
 
 ## 6. Reflection
 
-Using an agent felt less like “auto-pilot coding” and more like **pairing with a very fast junior engineer**: great at structure and repetition, but still dependent on a tight spec and careful review. The biggest wins were speed on Prefect/dbt scaffolding; the biggest risks were **subtle environment and platform mismatches** (Python versions, dbt deprecation moves, Snowflake-specific load semantics). The process reinforced something I want to keep practicing: write the contract first (PRD + tests), then treat agent output as a draft to be verified with runnable checks.
+Using the agent felt less like automatic coding and more like working with someone who can move really fast but doesn’t fully understand the system.
 
+At first, I trusted the output more than I should have because it looked clean and complete. But once I started running everything, I realized that “looks right” and “actually works” are very different. Most of my time ended up going into debugging environment issues, fixing integration problems, and adjusting things the agent got slightly wrong.
+
+One thing I learned is that the agent is really helpful for getting started, but you still need to understand what is happening at every step. When something broke, I couldn’t rely on the agent to fix it automatically. I had to go in and figure out what was actually wrong.
+
+If I did this again, I would treat the agent output more like a draft instead of a final solution. I would also test each component earlier instead of trying to run everything end-to-end right away.
+
+Overall, it made the process faster, but it did not remove the need for real problem solving. If anything, it made it more important to understand the system so I could catch mistakes. This project made it clear to me that using AI well is less about getting answers and more about knowing how to evaluate and fix them.
