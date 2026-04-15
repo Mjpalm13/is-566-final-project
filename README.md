@@ -17,21 +17,21 @@ This repository is my portfolio-ready data platform project for **IS 566**. The 
 
 ```mermaid
 flowchart LR
-  PG[(PostgreSQL\nSales / Orders)] --> P[Python Processor\nDocker: processor]
-  MG[(MongoDB\nChat Logs)] --> P
-  P --> RAW[(Snowflake RAW_EXT\norders_raw\norder_details_raw\nchat_logs_raw)]
+  PG["PostgreSQL<br/>Sales / Orders"] --> P["Python Processor<br/>Docker: processor"]
+  MG["MongoDB<br/>Chat Logs"] --> P
+  P --> RAW["Snowflake RAW_EXT<br/>orders_raw<br/>order_details_raw<br/>chat_logs_raw"]
 
-  API[[Web Analytics REST API\nClickstream Events]] --> PF[Prefect Flow\nDocker: web-analytics-flow]
-  PF --> STAGE[(Snowflake Internal Stage\nWEB_ANALYTICS_STAGE)]
-  STAGE --> WA_RAW[(Snowflake RAW_EXT\nweb_analytics_raw)]
+  API["Web Analytics REST API<br/>Clickstream Events"] --> PF["Prefect Flow<br/>Docker: web-analytics-flow"]
+  PF --> STAGE["Snowflake Internal Stage<br/>WEB_ANALYTICS_STAGE"]
+  STAGE --> WA_RAW["Snowflake RAW_EXT<br/>web_analytics_raw"]
 
-  RAW --> DBT[dbt Core\nmodels-m1 + models-m2]
+  RAW --> DBT["dbt Core<br/>models-m1 + models-m2"]
   WA_RAW --> DBT
 
-  DBT --> STG[(dbt staging\nstg_web_analytics)]
-  STG --> INT[(dbt intermediate\nint_web_analytics_with_customers)]
+  DBT --> STG["dbt staging<br/>stg_web_analytics"]
+  STG --> INT["dbt intermediate<br/>int_web_analytics_with_customers"]
 
-  DBC[dbt Cloud\nScheduled build + PR CI] --> DBT
+  DBC["dbt Cloud<br/>Scheduled build and PR CI"] --> DBT
 
 ## Repository map
 
