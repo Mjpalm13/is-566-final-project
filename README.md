@@ -19,22 +19,19 @@ This repository is my portfolio-ready data platform project for **IS 566**. The 
 flowchart LR
   PG[(PostgreSQL\nSales / Orders)] --> P[Python Processor\nDocker: processor]
   MG[(MongoDB\nChat Logs)] --> P
-  P --> SF[(Snowflake\nRAW_EXT)]
+  P --> RAW[(Snowflake RAW_EXT\norders_raw\norder_details_raw\nchat_logs_raw)]
 
-  API[[Web Analytics REST API\nClickstream]] --> PF[Prefect Flow\nDocker: web-analytics-flow]
-  PF --> SF
+  API[[Web Analytics REST API\nClickstream Events]] --> PF[Prefect Flow\nDocker: web-analytics-flow]
+  PF --> STAGE[(Snowflake Internal Stage\nWEB_ANALYTICS_STAGE)]
+  STAGE --> WA_RAW[(Snowflake RAW_EXT\nweb_analytics_raw)]
 
-  SF --> DBT[dbt Core\nmodels-m1 + models-m2]
-  DBC[dbt Cloud\nScheduled build + PR CI] --> DBT
-  DBT --> SF
+  RAW --> DBT[dbt Core\nmodels-m1 + models-m2]
+  WA_RAW --> DBT
 
-  subgraph Snowflake_RAW[RAW_EXT]
-    ORD[orders_raw / order_details_raw / chat_logs_raw]
-    WA[web_analytics_raw]
-  end
+  DBT --> STG[(dbt staging\nstg_web_analytics)]
+  STG --> INT[(dbt intermediate\nint_web_analytics_with_customers)]
 
-  SF --- Snowflake_RAW
-```
+  DBC[dbt Cloud\nScheduled build + PR CI] --> DBT```
 
 ## Repository map
 
