@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: int_web_analytics_with_customers
+    description: >
+      Web analytics clickstream events enriched with customer attributes to make
+      downstream analysis easier (filter/group by geography and customer fields)
+      without requiring analysts to write joins. Event grain is preserved.
+    columns:
+      - name: customer_id
+        data_tests:
+          - not_null
+      - name: session_id
+        data_tests:
+          - not_null
+

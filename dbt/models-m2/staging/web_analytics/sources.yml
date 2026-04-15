@@ -1,0 +1,63 @@
+version: 2
+
+sources:
+  - name: web_analytics
+    description: >
+      Web analytics clickstream events ingested by the Milestone 2 Prefect flow
+      into RAW_EXT.web_analytics_raw.
+    database: "{{ target.database }}"
+    schema: RAW_EXT
+
+    freshness:
+      warn_after: {count: 12, period: hour}
+      error_after: {count: 24, period: hour}
+
+    tables:
+      - name: web_analytics_raw
+        description: Raw clickstream events loaded from the web analytics REST API.
+        config:
+          # Use event_timestamp for freshness because DEFAULT columns like _loaded_at
+          # may not be populated if COPY INTO is misconfigured.
+          loaded_at_field: event_timestamp
+        columns:
+          - name: customer_id
+            description: Adventure Works customer ID from the clickstream event.
+            data_tests:
+              - not_null
+              - relationships:
+                  config:
+                    severity: warn
+                  arguments:
+                    to: ref('stg_adventure_db__customers')
+                    field: customer_id
+          - name: product_id
+            description: Adventure Works product ID from the clickstream event.
+            data_tests:
+              - not_null
+              - relationships:
+                  config:
+                    severity: warn
+                  arguments:
+                    to: ref('stg_adventure_db__products')
+                    field: product_id
+          - name: session_id
+            description: Browsing session identifier (sess_ + hex).
+            data_tests:
+              - not_null
+          - name: page_url
+            description: URL of the page the customer interacted with.
+          - name: event_type
+            description: One of page_view, click, add_to_cart, purchase.
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ['page_view', 'click', 'add_to_cart', 'purchase']
+          - name: event_timestamp
+            description: UTC event timestamp (stored as TIMESTAMP_NTZ).
+            data_tests:
+              - not_null
+          - name: _loaded_at
+            description: Ingestion timestamp set at load time.
+          - name: _file_name
+            description: Staged file name that produced this row.
+
