@@ -31,7 +31,7 @@ flowchart LR
   DBT --> STG[(dbt staging\nstg_web_analytics)]
   STG --> INT[(dbt intermediate\nint_web_analytics_with_customers)]
 
-  DBC[dbt Cloud\nScheduled build + PR CI] --> DBT```
+  DBC[dbt Cloud\nScheduled build + PR CI] --> DBT
 
 ## Repository map
 
