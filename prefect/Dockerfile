@@ -9,6 +9,7 @@ RUN uv sync --no-dev --frozen
 
 # Copy flow files
 COPY flows/ flows/
+COPY tasks/ tasks/
 
 # Default command: run the flow directly
 # Override this in compose.yml if using Prefect deployments
