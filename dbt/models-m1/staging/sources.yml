@@ -2,32 +2,57 @@ version: 2
 
 sources:
   - name: adventure_db
+    description: >
+      Reference data from the Adventure Works operational database (products, customers,
+      vendors, inventory). These sources provide the core dimensions used to enrich orders
+      and clickstream events.
     database: is566
     schema: adventure_prod_db
     tables:
       - name: inventory_prod_db
+        description: Product inventory records from Adventure Works.
       - name: customer_prod_db
+        description: Customer master data from Adventure Works.
       - name: product_vendor_prod_db
+        description: Mapping between products and their vendors/suppliers.
       - name: product_prod_db
+        description: Product catalog master data from Adventure Works.
       - name: vendor_prod_db
+        description: Vendor/supplier master data from Adventure Works.
   - name: ecom_source
+    description: >
+      Raw e-commerce and marketing tables used for order and campaign analytics. These
+      sources are staged and standardized into `stg_ecom__*` models.
     database: is566
     schema: old_mktg
     tables:
       - name: email_campaign_raw
+        description: Raw email campaign event stream from the legacy marketing schema.
       - name: purchase_order_raw
+        description: Raw purchase order data (procurement) from the e-commerce source.
       - name: sales_order_raw
+        description: Raw sales order headers and details from the e-commerce source.
   - name: new_mktg
+    description: >
+      Raw email marketing events from the newer marketing schema. Used alongside the
+      legacy email campaign data and deduplicated in `stg_ecom__email_campaigns`.
     database: is566
     schema: "{{ 'new_mktg_dev' if target.name == 'dev' else 'new_mktg_prod' }}"
     tables:
       - name: email_mktg_raw
+        description: Raw email marketing event stream from the new marketing schema.
 
   # Milestone 1: generator + processor raw tables (Postgres + Mongo)
   - name: real_time
+    description: >
+      Raw operational data loaded by the Milestone 1 generator/processor pipeline into
+      `RAW_EXT`. These sources back the staging models for orders and chat logs.
     database: "{{ target.database }}"
     schema: RAW_EXT
     tables:
       - name: orders_raw
+        description: Raw sales orders loaded from PostgreSQL by the processor.
       - name: order_details_raw
+        description: Raw sales order line-item/details loaded from PostgreSQL by the processor.
       - name: chat_logs_raw
+        description: Raw customer chat log documents loaded from MongoDB by the processor.

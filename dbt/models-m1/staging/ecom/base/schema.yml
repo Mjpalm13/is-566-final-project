@@ -1,0 +1,106 @@
+version: 2
+
+models:
+  - name: base_ecom__sales_orders
+    description: >
+      Base representation of raw e-commerce sales orders from the legacy marketing/ecom schema.
+      Grain: one row per sales order. This model primarily renames/casts raw JSON fields and is
+      used upstream by `stg_ecom__sales_orders` for additional cleaning and standardization.
+    columns:
+      - name: sales_order_id
+        description: Unique identifier for the sales order from the raw source. Primary key.
+      - name: customer_id
+        description: Customer who placed the order. Foreign key to `stg_adventure_db__customers.customer_id`.
+      - name: account_number
+        description: Account number associated with the order (from the source system).
+      - name: bill_to_address_id
+        description: Identifier for the billing address in the source system.
+      - name: comment
+        description: Optional free-text comment captured on the order; may be null.
+      - name: credit_card_approval_code
+        description: Payment approval/authorization code for the order; may be null.
+      - name: credit_card_id
+        description: Identifier for the credit card used in the source system; may be null.
+      - name: currency_rate_id
+        description: Identifier for currency conversion rate in the source system; may be null.
+      - name: delivery_estimate
+        description: Delivery estimate text from the source (later normalized into days).
+      - name: due_date
+        description: Order due date/time from the source, treated as UTC.
+      - name: freight
+        description: Freight/shipping charge amount for the order.
+      - name: modified_date
+        description: Date the order record was last modified in the source system.
+      - name: online_order_flag
+        description: Flag indicating whether the order was placed online.
+      - name: order_date
+        description: Timestamp when the order was placed, treated as UTC.
+      - name: order_details
+        description: Semi-structured order line items payload (array/variant) from the source.
+      - name: purchase_order_number
+        description: Purchase order number associated with the sales order; may be null.
+      - name: revision_number
+        description: Revision number/version field from the source system.
+      - name: sales_order_number
+        description: Human-readable order number from the source system.
+      - name: sales_person_id
+        description: Identifier of the salesperson associated with the order; may be null.
+      - name: ship_date
+        description: Timestamp when the order shipped, treated as UTC; may be null.
+      - name: ship_method_id
+        description: Shipping method identifier from the source system (joined to ship method seed downstream).
+      - name: ship_to_address_id
+        description: Identifier for the shipping address in the source system.
+      - name: status
+        description: Order status code from the source system.
+      - name: sub_total
+        description: Order subtotal amount before tax and freight.
+      - name: tax_amt
+        description: Tax amount applied to the order.
+      - name: territory_id
+        description: Sales territory identifier for the order.
+      - name: total_due
+        description: Total amount due for the order (subtotal + tax + freight).
+
+  - name: base_ecom__email_campaigns
+    description: >
+      Base representation of legacy email campaign events from the raw marketing source.
+      Grain: one row per campaign event as recorded. Upstream to `stg_ecom__email_campaigns`,
+      which deduplicates and derives helper fields for analysis.
+    columns:
+      - name: campaign_id
+        description: Identifier for the email campaign that generated the event.
+      - name: event_id
+        description: Unique identifier for the email event. Primary key candidate (deduped downstream).
+      - name: event_date
+        description: Timestamp when the campaign event occurred, treated as UTC.
+      - name: event_type
+        description: Marketing interaction type (email_opened, email_clicked, add_to_cart, conversion).
+      - name: customer_id
+        description: Customer identifier associated with the event; join key to `stg_adventure_db__customers.customer_id`.
+      - name: order_id
+        description: Sales order identifier attributed to this event; typically populated for conversion events.
+      - name: product_id
+        description: Product identifier referenced by the event when provided.
+
+  - name: base_ecom__email_mktg_new
+    description: >
+      Base representation of email marketing events from the newer marketing schema.
+      Grain: one row per event as recorded. Upstream to `stg_ecom__email_campaigns`,
+      which unions legacy + new streams and deduplicates.
+    columns:
+      - name: campaign_id
+        description: Campaign identifier (normalized to remove whitespace).
+      - name: event_id
+        description: Unique identifier for the email event. Primary key candidate (deduped downstream).
+      - name: event_date
+        description: Timestamp when the event occurred, treated as UTC.
+      - name: event_type
+        description: Event type lowercased for standardization across sources.
+      - name: customer_id
+        description: Customer identifier associated with the event; join key to `stg_adventure_db__customers.customer_id`.
+      - name: order_id
+        description: Sales order identifier attributed to this event (for conversion-type events).
+      - name: product_id
+        description: Product identifier referenced by the event when provided.
+

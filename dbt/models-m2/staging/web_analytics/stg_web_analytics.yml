@@ -3,25 +3,46 @@ version: 2
 models:
   - name: stg_web_analytics
     description: >
-      Cleaned clickstream events staged from RAW_EXT.web_analytics_raw.
-      Types are normalized for consistent joins (IDs as strings) and the
-      event timestamp is treated as UTC.
+      Each row represents one clickstream event captured from the web analytics API.
+      Grain: one row per event (page_view, click, add_to_cart, purchase). This staging
+      model cleans raw fields from `RAW_EXT.web_analytics_raw` and normalizes types for
+      consistent joins. Join to `stg_adventure_db__customers` via `customer_id` for customer
+      attributes, or to product models via `product_id` for product context.
     columns:
       - name: customer_id
+        description: >
+          Customer associated with the event. Foreign key to `stg_adventure_db__customers.customer_id`.
+          May be null only if the upstream source emitted an anonymous event.
         data_tests:
           - not_null
       - name: product_id
+        description: >
+          Product referenced by the event (e.g., viewed/clicked/added/purchased).
+          Join key to product dimensions (e.g., `stg_adventure_db__products.product_id`).
         data_tests:
           - not_null
       - name: session_id
+        description: Unique identifier for the browsing session that groups related events for a customer.
         data_tests:
           - not_null
+      - name: page_url
+        description: URL of the page where the event occurred.
       - name: event_timestamp_utc
+        description: Timestamp when the event occurred, treated as UTC.
         data_tests:
           - not_null
       - name: event_type
+        description: >
+          Event category emitted by the clickstream source. Values include page_view, click,
+          add_to_cart, and purchase.
         data_tests:
           - accepted_values:
               arguments:
                 values: ['page_view', 'click', 'add_to_cart', 'purchase']
+      - name: raw_loaded_at
+        description: Ingestion timestamp from the raw table (`_loaded_at`), treated as UTC.
+      - name: raw_file_name
+        description: Name of the staged file that produced this row (useful for load debugging).
+      - name: dbt_loaded_at
+        description: Timestamp when dbt built this staging model (warehouse time).
 

@@ -3,14 +3,44 @@ version: 2
 models:
   - name: int_web_analytics_with_customers
     description: >
-      Web analytics clickstream events enriched with customer attributes to make
-      downstream analysis easier (filter/group by geography and customer fields)
-      without requiring analysts to write joins. Event grain is preserved.
+      Each row represents one clickstream event enriched with customer attributes.
+      Grain: one row per event (same grain as `stg_web_analytics`). This intermediate
+      model joins web analytics events to customer dimensions so analysts and agents
+      can filter/group by customer geography and identity fields without writing joins.
+      Upstream: `stg_web_analytics` and `stg_adventure_db__customers` (via `customer_id`).
     columns:
       - name: customer_id
+        description: Customer associated with the event. Foreign key to `stg_adventure_db__customers.customer_id`.
         data_tests:
           - not_null
       - name: session_id
+        description: Browsing session identifier that groups related events for a customer.
         data_tests:
           - not_null
+      - name: product_id
+        description: Product referenced by the event; join key to product dimensions for product context.
+      - name: page_url
+        description: URL of the page where the event occurred.
+      - name: event_type
+        description: Event category (page_view, click, add_to_cart, purchase).
+      - name: event_timestamp_utc
+        description: Timestamp when the clickstream event occurred, treated as UTC.
+      - name: raw_loaded_at
+        description: Ingestion timestamp from the raw clickstream table (`_loaded_at`), treated as UTC.
+      - name: dbt_loaded_at
+        description: Timestamp when dbt built this intermediate model (warehouse time).
+      - name: first_name
+        description: Customer first name from `stg_adventure_db__customers`.
+      - name: last_name
+        description: Customer last name from `stg_adventure_db__customers`.
+      - name: full_name
+        description: Customer full name from `stg_adventure_db__customers`.
+      - name: email_address
+        description: Customer email address from `stg_adventure_db__customers`.
+      - name: city
+        description: Customer city from `stg_adventure_db__customers`.
+      - name: state_province
+        description: Customer state/province from `stg_adventure_db__customers`.
+      - name: country_region
+        description: Customer country/region from `stg_adventure_db__customers`.
 

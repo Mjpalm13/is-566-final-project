@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: int_sales_order_line_items
+    description: >
+      Each row represents one product line item within a sales order. Grain: one row per
+      (sales_order_id, sales_order_detail_id). This model flattens the semi-structured
+      `order_details` payload from `stg_ecom__sales_orders` into an analysis-friendly table.
+      Join to product dimensions via `product_id` for product performance analysis.
+    columns:
+      - name: sales_order_id
+        description: Sales order that the line item belongs to. Foreign key to `stg_ecom__sales_orders.sales_order_id`.
+      - name: customer_id
+        description: Customer who placed the order. Foreign key to `stg_adventure_db__customers.customer_id`.
+      - name: order_date
+        description: Timestamp when the order was placed, treated as UTC.
+      - name: sales_order_detail_id
+        description: Unique identifier for the line item within the order. Primary key at line-item grain.
+      - name: carrier_tracking_number
+        description: Carrier tracking number for the shipment when available; may be null.
+      - name: order_qty
+        description: Quantity of the product purchased in this line item.
+      - name: product_id
+        description: Product purchased. Foreign key to `stg_adventure_db__products.product_id`.
+      - name: special_offer_id
+        description: Identifier for a special offer applied to the line item; may be null.
+      - name: unit_price
+        description: Price per unit at time of purchase.
+      - name: unit_price_discount
+        description: Discount applied to the unit price (0 if none).
+      - name: line_total
+        description: Total amount for the line item (typically unit_price * order_qty minus discounts).
+      - name: line_item_modified_date
+        description: Timestamp when the line item record was last modified in the source payload.
+
+  - name: int_sales_orders_with_campaign
+    description: >
+      Each row represents one sales order enriched with marketing campaign attribution.
+      Grain: one row per order. This model joins `stg_ecom__sales_orders` to conversion events
+      from `stg_ecom__email_campaigns` so you can compare campaign-attributed orders to non-attributed orders.
+    columns:
+      - name: sales_order_id
+        description: Unique identifier for the sales order. Primary key.
+      - name: customer_id
+        description: Customer who placed the order. Foreign key to `stg_adventure_db__customers.customer_id`.
+      - name: order_date
+        description: Timestamp when the order was placed, treated as UTC.
+      - name: campaign_id
+        description: Campaign identifier for the conversion event joined to the order; null if not attributed.
+      - name: customer_segment
+        description: Customer segment parsed from campaign_id; null if not attributed.
+      - name: product_category
+        description: Product category parsed from campaign_id; null if not attributed.
+      - name: ad_strategy
+        description: Ad strategy parsed from campaign_id; null if not attributed.
+      - name: is_campaign_conversion
+        description: Flag indicating whether the order was attributed to an email campaign conversion (1) or not (0).
+

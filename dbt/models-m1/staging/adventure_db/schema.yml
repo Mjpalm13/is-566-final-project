@@ -1,0 +1,121 @@
+version: 2
+
+models:
+  - name: stg_adventure_db__inventory
+    description: >
+      Each row represents an inventory snapshot for a product at a specific storage location
+      in Adventure Works. Grain: one row per product per location (shelf/bin when present).
+      Join to `stg_adventure_db__products` via `product_id` for product names and categories,
+      and use `quantity` for stock-on-hand style reporting.
+    columns:
+      - name: product_id
+        description: Product identifier for the inventory record. Foreign key to `stg_adventure_db__products.product_id`.
+      - name: location_id
+        description: Identifier for the inventory location/warehouse in the source system.
+      - name: shelf
+        description: Shelf identifier within the location (source system label).
+      - name: bin
+        description: Bin identifier within the shelf/location (source system label).
+      - name: quantity
+        description: Quantity on hand for the product at the location/bin.
+
+  - name: stg_adventure_db__products
+    description: >
+      Each row represents one product in the Adventure Works catalog (active products only:
+      discontinued products are filtered upstream). Grain: one row per product. Join to
+      `int_sales_order_line_items` via `product_id` for sales performance, and to inventory
+      or vendor mapping models for supply chain analytics.
+    columns:
+      - name: product_id
+        description: Unique identifier for the product. Primary key.
+      - name: product_name
+        description: Human-readable product name used in reporting.
+      - name: product_number
+        description: Product SKU/number from the source system.
+      - name: color
+        description: Product color attribute when available; may be null.
+      - name: standard_cost
+        description: Standard cost of the product (used for margin analysis).
+      - name: list_price
+        description: Current list price of the product (may differ from transaction unit_price).
+      - name: size
+        description: Product size value when applicable; may be null.
+      - name: size_measure
+        description: Unit of measure name for the size field (joined from the measures seed).
+      - name: weight
+        description: Product weight value when applicable; may be null.
+      - name: weight_measure
+        description: Unit of measure name for the weight field (joined from the measures seed).
+      - name: product_line
+        description: Product line classification from Adventure Works; may be null.
+      - name: class
+        description: Product class classification from Adventure Works; may be null.
+      - name: style
+        description: Product style classification from Adventure Works; may be null.
+      - name: product_category
+        description: High-level product category for grouping and reporting.
+      - name: product_subcategory
+        description: More detailed product subcategory for grouping and reporting.
+      - name: product_model
+        description: Product model name/identifier from Adventure Works; may be null.
+      - name: sell_start_date
+        description: Date the product became available for sale.
+      - name: sell_end_date
+        description: Date the product stopped being sold; null for active products (filtered upstream).
+      - name: discontinued_date
+        description: Date the product was discontinued; may be null.
+      - name: modified_date
+        description: Timestamp when the product record was last updated in the source system.
+
+  - name: stg_adventure_db__vendors
+    description: >
+      Each row represents one vendor or supplier in Adventure Works. Grain: one row per vendor.
+      Join to `stg_adventure_db__product_vendors` via `vendor_id` to see which products each
+      vendor supplies, and to purchase order staging for procurement spend analysis.
+    columns:
+      - name: vendor_id
+        description: Unique identifier for the vendor. Primary key.
+      - name: account_number
+        description: Vendor account number in the source system.
+      - name: name
+        description: Vendor company name used in reporting and procurement.
+      - name: credit_rating
+        description: Vendor credit rating from the source system.
+      - name: preferred_vendor_status
+        description: Flag indicating whether the vendor is marked as preferred.
+      - name: active_flag
+        description: Flag indicating whether the vendor is active in the source system.
+      - name: purchasing_webservice_url
+        description: Vendor URL used for purchasing integrations; may be null.
+      - name: modified_date
+        description: Timestamp when the vendor record was last updated in the source system.
+
+  - name: stg_adventure_db__product_vendors
+    description: >
+      Each row represents a relationship between a product and a vendor (supplier).
+      Grain: one row per (product_id, vendor_id). Use this model to analyze supplier coverage,
+      lead times, and vendor pricing by product.
+    columns:
+      - name: product_id
+        description: Product supplied by the vendor. Foreign key to `stg_adventure_db__products.product_id`.
+      - name: vendor_id
+        description: Vendor supplying the product. Foreign key to `stg_adventure_db__vendors.vendor_id`.
+      - name: average_lead_time
+        description: Average lead time (in days) for the vendor to supply the product.
+      - name: standard_price
+        description: Standard vendor price for the product.
+      - name: last_receipt_cost
+        description: Cost from the most recent receipt for the product from this vendor.
+      - name: last_receipt_date
+        description: Date of the last receipt for the product from this vendor.
+      - name: min_order_qty
+        description: Minimum order quantity required by the vendor for this product.
+      - name: max_order_qty
+        description: Maximum order quantity allowed by the vendor for this product.
+      - name: on_order_qty
+        description: Quantity currently on order for this product from this vendor.
+      - name: measurement
+        description: Unit of measure for the vendor/product relationship (joined from the measures seed).
+      - name: modified_date
+        description: Timestamp when the record was last updated in the source system.
+

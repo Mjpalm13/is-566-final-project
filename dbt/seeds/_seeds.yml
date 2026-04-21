@@ -2,12 +2,18 @@ version: 2
 
 seeds:
   - name: measures
+    description: >
+      Reference lookup seed used for reporting and standardized naming. Grain: one row per
+      measure code. Used to make dashboards and agent queries more readable.
     config:
       column_types:
         measure_code: STRING
         measure_name: STRING
 
   - name: ship_method
+    description: >
+      Reference lookup seed for shipping methods. Grain: one row per ship method.
+      Joined into order models to translate ship_method_id into a human-readable name and rates.
     config:
       column_types:
         ship_method_id: INTEGER

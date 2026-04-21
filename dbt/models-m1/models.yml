@@ -1,45 +1,144 @@
 models:
   - name: stg_adventure_db__customers
+    description: >
+      Each row represents one Adventure Works customer record from the AdventureDB
+      source system. Grain: one row per customer. Use `customer_id` to join to
+      e-commerce orders and web analytics events to analyze customer behavior
+      end-to-end.
     columns:
       - name: customer_id
+        description: >
+          Unique identifier for the customer. Primary key for this model.
+          Foreign key target for joins from orders and clickstream events.
         data_tests:
           - unique
           - not_null
       - name: first_name
+        description: Customer's first/given name.
         data_tests:
           - not_null
-
-  - name: stg_adventure_db__inventory
-
-  - name: stg_adventure_db__vendors
+      - name: middle_name
+        description: Customer's middle name/initial when available; may be null.
+      - name: last_name
+        description: Customer's last/family name.
+      - name: full_name
+        description: Full customer name as provided by the source system.
+      - name: email_address
+        description: Customer email address used for contact/marketing; may be null.
+      - name: address_line_1
+        description: Primary street address line for the customer.
+      - name: address_line_2
+        description: Secondary street address line (apt/suite); may be null.
+      - name: city
+        description: City for the customer's address.
+      - name: state_province
+        description: State/province for the customer's address.
+      - name: country_region
+        description: Country/region for the customer's address.
+      - name: postal_code
+        description: Postal or ZIP code for the customer's address.
+      - name: account_number
+        description: Customer account identifier from Adventure Works.
+      - name: territory_id
+        description: Sales territory identifier associated with this customer.
+      - name: modified_date
+        description: Timestamp when the customer record was last updated in the source system.
 
   - name: stg_ecom__email_campaigns
+    description: >
+      Each row represents a single email marketing event captured by the e-commerce
+      marketing system (opens, clicks, add-to-cart, and conversions). Grain: one row per
+      event. Use `customer_id` to join to `stg_adventure_db__customers` and `order_id`
+      to join to `stg_ecom__sales_orders` to connect marketing touchpoints to purchases.
     columns:
       - name: event_id
+        description: Unique identifier for the email event. Primary key for this model.
         data_tests:
           - unique
       - name: event_type
+        description: >
+          Type of marketing interaction (email_opened, email_clicked, add_to_cart, conversion).
+          Use this to build funnels and conversion-rate metrics by campaign.
         data_tests:
           - accepted_values:
               arguments:
                 values: ['email_opened','add_to_cart','conversion', 'email_clicked']
       - name: customer_id
+        description: >
+          Identifier of the customer associated with the event. Foreign key to
+          `stg_adventure_db__customers.customer_id`.
         data_tests:
           - relationships:
               arguments:
                 to: ref('stg_adventure_db__customers')
                 field: customer_id
       - name: order_id
+        description: >
+          Identifier of the sales order attributed to this event (only populated for conversion events).
+          Foreign key to `stg_ecom__sales_orders.sales_order_id`.
         data_tests:
           - relationships:
               arguments:
                 to: ref('stg_ecom__sales_orders')
                 field: sales_order_id
 
-  - name: stg_adventure_db__products
-
   - name: int_sales_order_with_customers
     description: >
-      Denormalized sales orders with customer attributes for Snowsight dashboards
-      (e.g. sales over time and by country).
+      Each row represents a single sales order enriched with customer attributes for
+      analytics and dashboards. Grain: one row per order. Upstream: `stg_ecom__sales_orders`
+      (order facts) and `stg_adventure_db__customers` (customer dimensions). Use this model
+      for time-series sales reporting and customer geography segmentation without writing joins.
+    columns:
+      - name: sales_order_id
+        description: Unique identifier for the sales order. Primary key.
+      - name: sales_order_number
+        description: Human-readable order number from the source system.
+      - name: customer_id
+        description: Customer who placed the order. Foreign key to `stg_adventure_db__customers.customer_id`.
+      - name: order_date
+        description: Timestamp when the order was placed, treated as UTC for time-based reporting.
+      - name: order_day
+        description: Order date truncated to day (YYYY-MM-DD) for daily rollups.
+      - name: status
+        description: Order status code from the source system.
+      - name: online_order_flag
+        description: Flag indicating whether the order was placed online.
+      - name: sub_total
+        description: Order subtotal before tax and freight.
+      - name: tax_amt
+        description: Tax amount applied to the order.
+      - name: freight
+        description: Freight/shipping charge for the order.
+      - name: total_due
+        description: Total amount due for the order (subtotal + tax + freight).
+      - name: shipping_method
+        description: Shipping method name (joined from the ship method seed).
+      - name: delivery_estimate_days
+        description: Estimated delivery time in days parsed from source text; may be null.
+      - name: first_name
+        description: Customer first name (from `stg_adventure_db__customers`).
+      - name: middle_name
+        description: Customer middle name (from `stg_adventure_db__customers`).
+      - name: last_name
+        description: Customer last name (from `stg_adventure_db__customers`).
+      - name: full_name
+        description: Customer full name (from `stg_adventure_db__customers`).
+      - name: email_address
+        description: Customer email address (from `stg_adventure_db__customers`).
+      - name: address_line_1
+        description: Customer address line 1 (from `stg_adventure_db__customers`).
+      - name: address_line_2
+        description: Customer address line 2 (from `stg_adventure_db__customers`).
+      - name: city
+        description: Customer city (from `stg_adventure_db__customers`).
+      - name: state_province
+        description: Customer state/province (from `stg_adventure_db__customers`).
+      - name: country_region
+        description: Customer country/region (from `stg_adventure_db__customers`).
+      - name: postal_code
+        description: Customer postal/ZIP code (from `stg_adventure_db__customers`).
+      - name: customer_account_number
+        description: Customer account number from Adventure Works (renamed for clarity).
+      - name: line_item_count
+        description: Number of line items on the order (derived from the order_details array).
 

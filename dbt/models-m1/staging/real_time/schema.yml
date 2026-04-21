@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_real_time__chat_logs
+    description: >
+      Each row represents one customer support chat session loaded from MongoDB by the Milestone 1
+      processor into `RAW_EXT.chat_logs_raw`. Grain: one row per chat session. Use `customer_id` to
+      join to `stg_adventure_db__customers` for customer attributes, and use `last_modified` for
+      recency and operational monitoring.
+    columns:
+      - name: chat_id
+        description: Unique identifier for the chat session. Primary key.
+      - name: customer_id
+        description: Customer associated with the chat. Foreign key to `stg_adventure_db__customers.customer_id`; may be null.
+      - name: last_modified
+        description: Timestamp when the chat log was last modified in the source system, treated as UTC.
+      - name: raw
+        description: Raw semi-structured MongoDB document for the chat session (kept for debugging/auditing).
+
