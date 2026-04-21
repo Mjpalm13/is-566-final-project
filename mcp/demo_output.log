@@ -1,0 +1,127 @@
+dbt MCP Demo Output - 2026-04-21T17:26:38.607301
+============================================================
+
+[17:25:28] ============================================================
+[17:25:28] dbt MCP Server Demo
+[17:25:28] ============================================================
+[17:25:28] MCP_SERVER_URL=http://localhost:8000/sse
+[17:25:28] 
+[17:25:28] Step 1: Connecting to dbt MCP server...
+[17:25:28] Connected + session.initialize() OK
+[17:25:28] 
+[17:25:28] Step 2: Listing available tools...
+[17:25:28] Tool count: 12
+[17:25:28]   - build: The dbt build command will:  - run models - test tests - snapshot snapshots - seed seeds  In DAG order.
+[17:25:28]   - compile: dbt compile generates executable SQL from source model, test, and analysis files.  The compile command is useful for visually inspecting the compiled output ...
+[17:25:28]   - docs: The docs command is responsible for generating your project's documentation website.
+[17:25:28]   - get_lineage_dev: get_lineage_dev  <instructions> Retrieves the lineage of a specific dbt resource from the local development manifest. Returns both upstream (parents) and dow...
+[17:25:28]   - get_node_details_dev: Retrieves detailed information about a specific dbt node from the local development manifest using `dbt ls --output json`. Works for models, seeds, snapshots...
+[17:25:28]   - get_product_doc_pages: Retrieve the Markdown content of one or more dbt documentation pages from docs.getdbt.com. Pass a list of URLs or relative paths (e.g. from search_product_do...
+[17:25:28]   - list: List the resources in the your dbt project.
+[17:25:28]   - parse: The dbt parse command parses and validates the contents of your dbt project. If your project contains Jinja or YAML syntax errors, the command will fail.  It...
+[17:25:28]   - run: dbt run executes compiled sql model files against the current target database. dbt connects to the target database and runs the relevant SQL required to mate...
+[17:25:28]   - search_product_docs: Search the dbt product documentation at docs.getdbt.com for pages matching a query. Returns matching page titles, URLs, and descriptions ranked by relevance....
+[17:25:28]   - show: dbt show executes an arbitrary SQL statement against the database and returns the results. It is useful for debugging and inspecting data in your dbt project...
+[17:25:28]   - test: dbt test runs data tests defined on models, sources, snapshots, and seeds and unit tests defined on SQL models.
+[17:25:28] 
+[17:25:28] Step 3: Discovering dbt models...
+[17:25:31] Found 18 models (FQNs). Showing up to 50:
+[17:25:31]   - adventure.staging.ecom.base.base_ecom__email_campaigns
+[17:25:31]   - adventure.staging.ecom.base.base_ecom__email_mktg_new
+[17:25:31]   - adventure.staging.ecom.base.base_ecom__sales_orders
+[17:25:31]   - adventure.staging.real_time.base.base_real_time__sales_orders
+[17:25:31]   - adventure.intermediate.int_sales_order_line_items
+[17:25:31]   - adventure.intermediate.int_sales_order_with_customers
+[17:25:31]   - adventure.intermediate.int_sales_orders_with_campaign
+[17:25:31]   - adventure.intermediate.int_web_analytics_with_customers
+[17:25:31]   - adventure.staging.adventure_db.stg_adventure_db__customers
+[17:25:31]   - adventure.staging.adventure_db.stg_adventure_db__inventory
+[17:25:31]   - adventure.staging.adventure_db.stg_adventure_db__product_vendors
+[17:25:31]   - adventure.staging.adventure_db.stg_adventure_db__products
+[17:25:31]   - adventure.staging.adventure_db.stg_adventure_db__vendors
+[17:25:31]   - adventure.staging.ecom.stg_ecom__email_campaigns
+[17:25:31]   - adventure.staging.ecom.stg_ecom__purchase_orders
+[17:25:31]   - adventure.staging.ecom.stg_ecom__sales_orders
+[17:25:31]   - adventure.staging.real_time.stg_real_time__chat_logs
+[17:25:31]   - adventure.staging.web_analytics.stg_web_analytics
+[17:25:31] 
+[17:25:31] Model descriptions (from get_node_details_dev):
+[17:25:35]   - base_ecom__email_campaigns: (no model description in manifest)
+[17:25:38]   - base_ecom__email_mktg_new: (no model description in manifest)
+[17:25:41]   - base_ecom__sales_orders: (no model description in manifest)
+[17:25:44]   - base_real_time__sales_orders: (no model description in manifest)
+[17:25:47]   - int_sales_order_line_items: (no model description in manifest)
+[17:25:50]   - int_sales_order_with_customers: Each row represents a single sales order enriched with customer attributes for analytics and dashboards. Grain: one row per order. Upstream: `stg_ecom__sales_orders` (order facts) and `stg_adventure_db__customers` (customer dimensions). Use this model for...
+[17:25:53]   - int_sales_orders_with_campaign: (no model description in manifest)
+[17:25:56]   - int_web_analytics_with_customers: Each row represents one clickstream event enriched with customer attributes. Grain: one row per event (same grain as `stg_web_analytics`). This intermediate model joins web analytics events to customer dimensions so analysts and agents can filter/group by...
+[17:25:59]   - stg_adventure_db__customers: Each row represents one Adventure Works customer record from the AdventureDB source system. Grain: one row per customer. Use `customer_id` to join to e-commerce orders and web analytics events to analyze customer behavior end-to-end.
+[17:26:03]   - stg_adventure_db__inventory: Each row represents an inventory record for a product from the AdventureDB inventory table. Grain: one row per product per inventory record (as represented in the source). Join to `stg_adventure_db__products` via `product_id` to add product attributes for...
+[17:26:06]   - stg_adventure_db__product_vendors: (no model description in manifest)
+[17:26:09]   - stg_adventure_db__products: Each row represents one product in the Adventure Works catalog. Grain: one row per product. Join to sales order line items on `product_id` for product performance and to inventory records for stock-on-hand analysis.
+[17:26:12]   - stg_adventure_db__vendors: Each row represents one vendor/supplier in Adventure Works. Grain: one row per vendor. Join to vendor-product mappings via vendor_id (if modeled) to support supplier and procurement analytics.
+[17:26:15]   - stg_ecom__email_campaigns: Each row represents a single email marketing event captured by the e-commerce marketing system (opens, clicks, add-to-cart, and conversions). Grain: one row per event. Use `customer_id` to join to `stg_adventure_db__customers` and `order_id` to join to...
+[17:26:18]   - stg_ecom__purchase_orders: (no model description in manifest)
+[17:26:21]   - stg_ecom__sales_orders: (no model description in manifest)
+[17:26:24]   - stg_real_time__chat_logs: (no model description in manifest)
+[17:26:28]   - stg_web_analytics: Each row represents one clickstream event captured from the web analytics API. Grain: one row per event (page_view, click, add_to_cart, purchase). This staging model cleans raw fields from `RAW_EXT.web_analytics_raw` and normalizes types for consistent...
+[17:26:28] 
+[17:26:28] Step 4: Getting details for a specific model...
+[17:26:31] Model: stg_adventure_db__inventory (unique_id=model.adventure.stg_adventure_db__inventory)
+[17:26:31] Description: 'Each row represents an inventory record for a product from the AdventureDB inventory table. Grain: one row per product per inventory record (as represented in the source). Join to `stg_adventure_db__products` via `product_id` to add product attributes for inventory analysis.\n'
+[17:26:31] depends_on.nodes count: 1
+[17:26:31] depends_on.nodes (sample):
+[
+  "source.adventure.adventure_db.inventory_prod_db"
+]
+[17:26:31] tests count: 1
+[17:26:31] tests (sample):
+[
+  "adventure.no_negative_inventory_amounts"
+]
+[17:26:31] columns: (none returned in this manifest snapshot)
+[17:26:31] 
+[17:26:31] Step 5: Compiling SQL for a model...
+[17:26:35] Compiled SQL preview:
+[17:26:35]   with
+[17:26:35]   
+[17:26:35]   source as (
+[17:26:35]   
+[17:26:35]       select * from is566.adventure_prod_db.inventory_prod_db
+[17:26:35]   
+[17:26:35]   ),
+[17:26:35]   
+[17:26:35]   renamed as (
+[17:26:35]   
+[17:26:35]       select
+[17:26:35]           productid::string   as product_id,
+[17:26:35]           locationid          as location_id,
+[17:26:35]           shelf               as shelf,
+[17:26:35]           bin                 as bin,
+[17:26:35]           quantity            as quantity
+[17:26:35]       from source
+[17:26:35]   
+[17:26:35]   )
+[17:26:35]   
+[17:26:35]   select * from renamed
+[17:26:35] 
+[17:26:35] Step 6: Exploring model lineage...
+[17:26:38] lineage:
+{
+  "children": [
+    {
+      "children": [],
+      "model_id": "test.adventure.no_negative_inventory_amounts"
+    }
+  ],
+  "model_id": "model.adventure.stg_adventure_db__inventory",
+  "parents": [
+    {
+      "model_id": "source.adventure.adventure_db.inventory_prod_db",
+      "parents": []
+    }
+  ]
+}
+[17:26:38] 
+[17:26:38] ============================================================
+[17:26:38] Demo complete!
+[17:26:38] ============================================================

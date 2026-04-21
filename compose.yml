@@ -130,7 +130,8 @@ services:
       - MCP_TRANSPORT=sse
       - DBT_PROJECT_DIR=/app/dbt
       - DBT_PROFILES_DIR=/app/dbt
-      - DBT_MCP_HOST=0.0.0.0
+      # Prevent dbt Cloud / proxied "remote" tool registration + OAuth flows from blocking the HTTP server
+      - DISABLE_REMOTE=true
     ports:
       - "8000:8000"
     restart: on-failure
