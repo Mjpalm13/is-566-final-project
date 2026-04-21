@@ -17,9 +17,8 @@ sources:
       - name: web_analytics_raw
         description: Raw clickstream events loaded from the web analytics REST API.
         config:
-          # Use event_timestamp for freshness because DEFAULT columns like _loaded_at
-          # may not be populated if COPY INTO is misconfigured.
-          loaded_at_field: event_timestamp
+          # Use ingestion time for freshness checks.
+          loaded_at_field: _loaded_at
         columns:
           - name: customer_id
             description: Adventure Works customer ID from the clickstream event.
