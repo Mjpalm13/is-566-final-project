@@ -1,6 +1,8 @@
 # Adventure Works Analytics Data Platform
 
-This project is an end-to-end data platform that pulls data from multiple sources (**PostgreSQL** orders, **MongoDB** support chats, and a **web analytics API**), loads it into **Snowflake**, and turns it into clean, analytics-ready tables using **dbt**.
+This project is an end-to-end data platform that pulls data from multiple sources (**PostgreSQL** orders, **MongoDB** support chats, and a **web analytics API**).
+
+It loads everything into **Snowflake** and transforms it into clean, analytics-ready tables using **dbt**.
 
 It also includes **Prefect** orchestration and an **MCP server (SSE)** that exposes the dbt project to AI agents (manifest-backed discovery, compilation, and lineage).
 
@@ -88,7 +90,7 @@ This project solves that by loading everything into Snowflake, modeling it with 
 
 ## Tech Stack
 
-These choices are the “why” behind the diagram. Kept short on purpose.
+These choices explain the reasoning behind the architecture, kept concise on purpose.
 
 - **Snowflake (data warehouse)**: Handles relational + semi-structured data well (JSON from MongoDB and APIs), and internal stages + `COPY INTO` are a clean pattern for file-based landing.
 - **dbt + dbt Cloud (transformation + CI/schedules)**: Version-controlled SQL models, tests, docs, lineage, and CI/CD so the warehouse stays understandable as it grows.
@@ -108,7 +110,7 @@ These choices are the “why” behind the diagram. Kept short on purpose.
 3. **dbt** transforms raw tables into analytics models (**`stg_*` → `int_*` → `ANALYTICS`**)
 4. **BI dashboards** query curated tables; **AI agents** use **MCP** to discover and compile models
 
-### More detail
+### More detail (optional)
 
 **Ingestion:** A **generator** inserts synthetic orders into Postgres. The **Python processor** pulls **incremental** batches using stored **watermarks**, lands files in Snowflake **internal stages**, and Snowflake **`COPY INTO`** loads **`RAW_EXT.orders_raw`**, **`order_details_raw`**, and **`chat_logs_raw`**. Separately, a **Prefect** flow pulls **web analytics** events from the REST API, writes NDJSON to a stage, and loads **`RAW_EXT.web_analytics_raw`**.
 
