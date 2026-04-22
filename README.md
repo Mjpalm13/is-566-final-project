@@ -10,68 +10,14 @@ It also includes **Prefect** orchestration and an **MCP server (SSE)** that expo
 
 ## Architecture
 
-Quick read: **Sources → Ingestion → Data warehouse (Snowflake) → Transformation (dbt) → Access → Consumers**. The diagram uses **solid arrows** for the main flow and a **dashed dbt frame** to show that **tests + freshness apply to all models**.
+Quick read: **Sources → Ingestion → Data warehouse (Snowflake) → Transformation (dbt) → Access → Consumers**.
 
 ![Architecture diagram](screenshots/architecture.svg)
 
-**Caption:** **Ingestion** uses **Prefect** to schedule a Dockerized **Python processor** (plus a REST ingestion flow) that lands files in Snowflake **internal stages**. Snowflake loads those into **`RAW_EXT`** via **`COPY INTO`**. **dbt** builds **`stg_*` → `int_*` → `ANALYTICS`**, with **tests + source freshness (all models)**. **Access** is through **dbt Cloud** (CI/CD + schedules) and **MCP (SSE :8000)**. **Consumers** are **BI dashboards** and **AI agents**.
+**What this diagram shows:**  
+Data is ingested using Prefect and a Python processor, landed in Snowflake, and transformed with dbt into analytics-ready tables.
 
-<details>
-<summary>Mermaid (same flow — collapsible)</summary>
-
-```mermaid
-flowchart LR
-  subgraph Sources["Sources"]
-    PG[(PostgreSQL)]
-    MG[(MongoDB)]
-    API[[REST API]]
-  end
-
-  subgraph Ingestion["Ingestion"]
-    PF[Prefect orchestration]
-    P["Python processor (Dockerized)"]
-    PF -->|schedules| P
-  end
-
-  subgraph Warehouse["Data warehouse (Snowflake)"]
-    FS[Internal stages]
-    RAW[RAW_EXT]
-    FS -->|COPY INTO| RAW
-  end
-
-  subgraph Transformation["Transformation (dbt)"]
-    S["stg_* staging / cleaning"]
-    I["int_* enrichment / joins"]
-    M[ANALYTICS curated]
-    T["dbt tests + freshness (all models)"]
-    S --> I --> M
-  end
-
-  subgraph Access["Access"]
-    DC[dbt Cloud]
-    MCP["MCP server (SSE :8000)"]
-  end
-
-  subgraph Consumers["Consumers"]
-    AN["BI dashboards (Snowflake / BI tools)"]
-    AG[AI agent]
-  end
-
-  PG --> P
-  MG --> P
-  API --> PF
-  P -->|files to stage| FS
-  PF -->|REST to stage| FS
-  RAW -->|dbt builds| S
-  M -->|SQL| AN
-  MCP -->|agent interface SSE| AG
-
-  S -.->|manifest| MCP
-  S -.->|project| DC
-  DC -.->|CI / docs| AN
-```
-
-</details>
+From there, the data is accessed through dbt Cloud and exposed to AI agents via MCP. BI dashboards and agents both consume the final ANALYTICS layer.
 
 ---
 
