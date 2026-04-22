@@ -1,18 +1,20 @@
 # Adventure Works Analytics Data Platform
 
-> End-to-end analytics stack that ingests **PostgreSQL** sales data, **MongoDB** support chats, and a **REST web-analytics API** into **Snowflake**, models them with **dbt** (staging + intermediate), orchestrates API loads with **Prefect**, validates with **tests and source freshness**, and exposes the dbt project to **AI agents via dbt MCP** over SSE.
+This project is an end-to-end data platform that pulls data from multiple sources (**PostgreSQL** orders, **MongoDB** support chats, and a **web analytics API**), loads it into **Snowflake**, and turns it into clean, analytics-ready tables using **dbt**.
+
+It also includes **Prefect** orchestration and an **MCP server (SSE)** that exposes the dbt project to AI agents (manifest-backed discovery, compilation, and lineage).
 
 ---
 
 ## Architecture
 
-Diagram style: **grey column headers**, **white panels + orange borders**, strict **left-to-right** stages (**Sources → Ingestion → Data warehouse (Snowflake) → Transformation → Access → Consumers**). **Solid arrows** show **data and orchestration** between layers (sources to ingestion, processor to stages, **COPY INTO** into **RAW_EXT**, **RAW_EXT** to **dbt**, marts to **BI**, MCP to **agents**). A **wider Transformation** column fits **dbt** layers; a **dashed frame** groups **models + tests + freshness**. One **horizontal spine** under the columns plus **ELT pipeline (Snowflake + dbt)**. **Prefect** sits in **Ingestion** (orchestrates the Dockerized Python processor and REST-to-stage flows). **Access** is **dbt Cloud** and **MCP** only.
+Quick read: **Sources → Ingestion → Data warehouse (Snowflake) → Transformation (dbt) → Access → Consumers**. The diagram uses **solid arrows** for the main flow and a **dashed dbt frame** to show that **tests + freshness apply to all models**.
 
 ![Architecture diagram](screenshots/architecture.svg)
 
 *Raster copy (slides / LMS that disallow SVG): `screenshots/architecture.png` — same diagram, exported from the SVG.*
 
-**Caption:** **Data warehouse (Snowflake):** **internal stages** → **`COPY INTO`** → **`RAW_EXT`**. **Ingestion:** **Prefect** schedules **Python (Dockerized)** to land files on stages; **REST** loads are also **Prefect** flows. **Transformation (dbt):** **`stg_*` → `int_*` → `ANALYTICS`**, with **tests + source freshness (all models)** inside the dashed **dbt** group. **Access:** **dbt Cloud** (CI/CD, schedules) and **MCP (SSE :8000)**. **Consumers:** **BI dashboards** (SQL on Snowflake; Looker, Tableau, etc.) and **AI agents** (MCP client).
+**Caption:** **Ingestion** uses **Prefect** to schedule a Dockerized **Python processor** (plus a REST ingestion flow) that lands files in Snowflake **internal stages**. Snowflake loads those into **`RAW_EXT`** via **`COPY INTO`**. **dbt** builds **`stg_*` → `int_*` → `ANALYTICS`**, with **tests + source freshness (all models)**. **Access** is through **dbt Cloud** (CI/CD + schedules) and **MCP (SSE :8000)**. **Consumers** are **BI dashboards** and **AI agents**.
 
 <details>
 <summary>Mermaid (same flow — collapsible)</summary>
@@ -75,29 +77,42 @@ flowchart LR
 
 ## Problem Statement
 
-Adventure Works already had **order and support** data spread across **PostgreSQL** (transactions) and **MongoDB** (chats), but leadership lacked a **single warehouse view** for cross-channel questions—and no trusted place to combine **pre-purchase browsing** with orders and customers.
+Adventure Works had data spread across multiple systems (**PostgreSQL** for orders, **MongoDB** for support chats, plus a separate **web analytics API**), but there was no single place to analyze everything together.
 
-This platform **lands raw data in Snowflake**, standardizes it through **staging models** (typed renames, keys, and cleaning), builds **intermediate** models for analytics-ready grains (e.g. orders-with-customers, web events-with-customers), and adds **tests and freshness** so downstream tools (BI, notebooks, or **MCP-connected agents**) do not have to reverse-engineer CSV exports or ad hoc spreadsheets.
+That made it hard to answer basic questions like:
+
+- How do customer support interactions relate to purchases?
+- What happens between browsing and buying?
+
+This project solves that by loading everything into Snowflake, modeling it with dbt into consistent grains, and adding tests + freshness so downstream consumers (BI tools and MCP-connected agents) can trust what they query.
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology | Why |
-|-------|------------|-----|
-| Source systems | **PostgreSQL**, **MongoDB**, **REST API** | Mirrors real heterogeneity: relational transactions, document chat payloads, and semi-structured clickstream JSON from an external API. |
-| Extraction / load (M1) | **Python processor** (Docker) | Full control over **watermark-based** incremental pulls (`last_modified` in Postgres, Mongo cursor metadata) and **CSV/JSON → stage → `COPY INTO`**, matching how many teams land files before dbt. |
-| Warehouse | **Snowflake** | **Compute/warehouse separation** helps control cost vs always-on OLTP; **VARIANT** + file formats suit Mongo JSON and API NDJSON; **internal stages** align with Prefect and processor file loads. |
-| Transformation | **dbt** + **dbt Cloud** | **Version-controlled** SQL, **tests**, **docs**, **lineage**, and **CI/CD**—essential when agents (or juniors) generate SQL against your graphs. |
-| Orchestration (M2) | **Prefect 2** | Lightweight **retries**, **scheduling**, and **structured logs** for API pagination/rate limits without operating a full Airflow cluster for one pipeline. |
-| Agent access (M3) | **dbt MCP** (SSE) | Exposes **`list`**, **`get_node_details_dev`**, **`compile`**, **`get_lineage_dev`**, etc., so tools/agents discover **your** manifest-backed truth instead of guessing schema. |
-| Containers | **Docker Compose** | One command brings up **mongo**, **postgres**, **generator**, **processor**, **Prefect**, **web-analytics-flow**, and **dbt-mcp** for reproducible demos and interviews. |
+These choices are the “why” behind the diagram. Kept short on purpose.
+
+- **Snowflake (data warehouse)**: Handles relational + semi-structured data well (JSON from MongoDB and APIs), and internal stages + `COPY INTO` are a clean pattern for file-based landing.
+- **dbt + dbt Cloud (transformation + CI/schedules)**: Version-controlled SQL models, tests, docs, lineage, and CI/CD so the warehouse stays understandable as it grows.
+- **Prefect (orchestration)**: Scheduling + retries + logs for the processor and API ingestion without running a heavier scheduler for a single project.
+- **Python processor (Dockerized)**: Full control over incremental loads using watermarks and deterministic staging to Snowflake.
+- **dbt MCP (SSE)**: Exposes manifest-backed metadata and tools (compile, lineage, node details) so an AI agent can navigate the project without guessing schemas.
+- **Docker Compose (local dev)**: One command to bring up sources, flows, and the MCP server for a repeatable demo.
 
 ---
 
 ## Data Flow
 
-**Ingestion:** The **generator** continuously inserts synthetic orders into Postgres; the **processor** reads **incremental** batches using stored **watermarks**, uploads CSV/JSON to Snowflake **internal stages**, and **`COPY INTO`** loads **`RAW_EXT.orders_raw`**, **`order_details_raw`**, and **`chat_logs_raw`**. Separately, the **Prefect** service pulls **web analytics** events from the REST API, writes NDJSON to a stage, and loads **`RAW_EXT.web_analytics_raw`**.
+### High-level flow
+
+1. Data lives in **PostgreSQL**, **MongoDB**, and a **REST API**
+2. **Prefect + Python** ingest it into Snowflake (**internal stages → `COPY INTO` → `RAW_EXT`**)
+3. **dbt** transforms raw tables into analytics models (**`stg_*` → `int_*` → `ANALYTICS`**)
+4. **BI dashboards** query curated tables; **AI agents** use **MCP** to discover and compile models
+
+### More detail
+
+**Ingestion:** A **generator** inserts synthetic orders into Postgres. The **Python processor** pulls **incremental** batches using stored **watermarks**, lands files in Snowflake **internal stages**, and Snowflake **`COPY INTO`** loads **`RAW_EXT.orders_raw`**, **`order_details_raw`**, and **`chat_logs_raw`**. Separately, a **Prefect** flow pulls **web analytics** events from the REST API, writes NDJSON to a stage, and loads **`RAW_EXT.web_analytics_raw`**.
 
 **Transformation:** **dbt** builds **staging** models—for example **`stg_real_time__chat_logs`**, **`stg_ecom__sales_orders`**, **`stg_adventure_db__customers`**, and **`stg_web_analytics`**—that cast keys, normalize timestamps, and document grain. **Intermediate** models such as **`int_sales_order_with_customers`** and **`int_web_analytics_with_customers`** join across those domains for customer-centric analytics. **Generic + singular SQL tests** enforce keys, relationships, and domain rules (inventory, campaigns, web events).
 
