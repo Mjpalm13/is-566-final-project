@@ -15,6 +15,10 @@ tests_sol/
 .env
 .env.dev
 .env.docker
+.venv/
+venv/
+mcp/.venv/
+dbt/.venv/
 *.sol*
 *_sol*
 __pycache__

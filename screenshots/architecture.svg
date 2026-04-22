@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1228 340" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <style>
+      .band { fill: #e8e8e8; stroke: #cfcfcf; stroke-width: 1; }
+      .ht { font-size: 11px; font-weight: 700; fill: #222; }
+      .htNarrow { font-size: 10px; font-weight: 700; fill: #222; }
+      .box { fill: #fff; stroke: #e07020; stroke-width: 2.2; }
+      .b { font-size: 11px; font-weight: 600; fill: #111; }
+      .s { font-size: 9.5px; fill: #383838; }
+      .data { stroke: #222; stroke-width: 2; fill: none; marker-end: url(#ad); }
+      .flow { stroke: #222; stroke-width: 2; fill: none; marker-end: url(#adSmall); }
+      .cross { stroke: #222; stroke-width: 1.8; fill: none; marker-end: url(#adSmall); }
+      .spine { stroke: #222; stroke-width: 2; fill: none; marker-end: url(#ad); }
+      .groupHint { fill: none; stroke: #c8c8c8; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .ld { font-size: 8.5px; fill: #333; }
+      .lm { font-size: 8.5px; fill: #666; }
+      .elt { font-size: 8px; fill: #b0b0b0; font-weight: 500; }
+      .al { font-size: 7.5px; fill: #444; }
+      .txs { font-size: 8.5px; fill: #383838; }
+    </style>
+    <marker id="ad" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#222"/></marker>
+    <marker id="adSmall" markerWidth="5" markerHeight="4" refX="4" refY="2" orient="auto"><polygon points="0 0,5 2,0 4" fill="#222"/></marker>
+  </defs>
+
+  <rect x="15" y="8" width="1198" height="22" rx="2" class="band"/>
+  <text x="105" y="24" text-anchor="middle" class="ht">Sources</text>
+  <text x="297" y="24" text-anchor="middle" class="ht">Ingestion</text>
+  <text x="489" y="23" text-anchor="middle" class="htNarrow">Data warehouse (Snowflake)</text>
+  <text x="705" y="24" text-anchor="middle" class="ht">Transformation</text>
+  <text x="921" y="24" text-anchor="middle" class="ht">Access</text>
+  <text x="1113" y="24" text-anchor="middle" class="ht">Consumers</text>
+
+  <!-- Sources -->
+  <rect x="21" y="40" width="168" height="52" rx="5" class="box"/>
+  <text x="105" y="62" text-anchor="middle" class="b">PostgreSQL</text>
+  <text x="105" y="76" text-anchor="middle" class="s">orders / line items</text>
+  <rect x="21" y="98" width="168" height="44" rx="5" class="box"/>
+  <text x="105" y="118" text-anchor="middle" class="b">MongoDB</text>
+  <text x="105" y="132" text-anchor="middle" class="s">chat logs</text>
+  <rect x="21" y="148" width="168" height="44" rx="5" class="box"/>
+  <text x="105" y="168" text-anchor="middle" class="b">REST API</text>
+  <text x="105" y="182" text-anchor="middle" class="s">web analytics</text>
+
+  <!-- Ingestion: Prefect orchestrates; triggers Python processor; API loads via Prefect -->
+  <rect x="213" y="40" width="168" height="54" rx="5" class="box"/>
+  <text x="297" y="58" text-anchor="middle" class="b">Prefect</text>
+  <text x="297" y="74" text-anchor="middle" class="s">orchestration (Docker)</text>
+  <text x="297" y="88" text-anchor="middle" class="s">triggers processor; REST to stage</text>
+  <line x1="297" y1="94" x2="297" y2="104" class="data"/>
+  <text x="303" y="101" class="al">runs</text>
+  <rect x="213" y="106" width="168" height="86" rx="5" class="box"/>
+  <text x="297" y="124" text-anchor="middle" class="b">Python processor</text>
+  <text x="297" y="138" text-anchor="middle" class="s">(Dockerized)</text>
+  <text x="297" y="154" text-anchor="middle" class="s">incremental, watermarks</text>
+  <text x="297" y="168" text-anchor="middle" class="s">CSV / JSON to internal stage</text>
+
+  <!-- Warehouse -->
+  <rect x="405" y="40" width="168" height="64" rx="5" class="box"/>
+  <text x="489" y="60" text-anchor="middle" class="b">Internal stages</text>
+  <text x="489" y="76" text-anchor="middle" class="s">CSV / NDJSON files</text>
+  <text x="489" y="90" text-anchor="middle" class="s">Snowflake</text>
+  <line x1="489" y1="104" x2="489" y2="118" class="data"/>
+  <text x="496" y="114" class="ld">COPY INTO</text>
+  <rect x="405" y="122" width="168" height="70" rx="5" class="box"/>
+  <text x="489" y="144" text-anchor="middle" class="b">RAW_EXT</text>
+  <text x="489" y="160" text-anchor="middle" class="s">raw tables</text>
+  <text x="489" y="176" text-anchor="middle" class="s">orders, details, chat, web</text>
+
+  <!-- Transformation: dashed group (dbt models + tests + freshness for all models) -->
+  <rect x="592" y="46" width="222" height="96" rx="8" class="groupHint"/>
+
+  <rect x="597" y="50" width="54" height="52" rx="4" class="box"/>
+  <text x="624" y="65" text-anchor="middle" class="b">stg_*</text>
+  <text x="624" y="78" text-anchor="middle" class="txs">staging /</text>
+  <text x="624" y="89" text-anchor="middle" class="txs">cleaning</text>
+  <line x1="652" y1="76" x2="661" y2="76" class="flow"/>
+  <rect x="663" y="50" width="70" height="52" rx="4" class="box"/>
+  <text x="698" y="65" text-anchor="middle" class="b">int_*</text>
+  <text x="698" y="78" text-anchor="middle" class="txs">enrichment /</text>
+  <text x="698" y="89" text-anchor="middle" class="txs">joins</text>
+  <line x1="734" y1="76" x2="743" y2="76" class="flow"/>
+  <rect x="745" y="50" width="68" height="52" rx="4" class="box"/>
+  <text x="779" y="65" text-anchor="middle" class="b">ANALYTICS</text>
+  <text x="779" y="81" text-anchor="middle" class="s">curated marts</text>
+  <rect x="597" y="108" width="216" height="30" rx="4" class="box"/>
+  <text x="705" y="123" text-anchor="middle" class="b">dbt tests + source freshness</text>
+  <text x="705" y="134" text-anchor="middle" class="al">(all models)</text>
+
+  <!-- Access: dbt Cloud + MCP only -->
+  <rect x="837" y="40" width="168" height="44" rx="5" class="box"/>
+  <text x="921" y="60" text-anchor="middle" class="b">dbt Cloud</text>
+  <text x="921" y="76" text-anchor="middle" class="s">CI/CD, schedules, docs</text>
+  <rect x="837" y="92" width="168" height="100" rx="5" class="box"/>
+  <text x="921" y="114" text-anchor="middle" class="b">MCP server (SSE :8000)</text>
+  <text x="921" y="132" text-anchor="middle" class="s">manifest, tools</text>
+  <text x="921" y="148" text-anchor="middle" class="s">agent interface (SSE)</text>
+  <text x="921" y="168" text-anchor="middle" class="al">exposes project to agents</text>
+
+  <!-- Consumers -->
+  <rect x="1029" y="40" width="168" height="84" rx="5" class="box"/>
+  <text x="1113" y="62" text-anchor="middle" class="b">BI dashboards</text>
+  <text x="1113" y="78" text-anchor="middle" class="s">SQL on Snowflake</text>
+  <text x="1113" y="92" text-anchor="middle" class="s">Looker, Tableau, etc.</text>
+  <rect x="1029" y="132" width="168" height="82" rx="5" class="box"/>
+  <text x="1113" y="160" text-anchor="middle" class="b">AI agent</text>
+  <text x="1113" y="176" text-anchor="middle" class="s">MCP client</text>
+
+  <!-- Cross-column data arrows (orthogonal, gutters / thin channels only) -->
+  <!-- PG + Mongo toward processor -->
+  <path class="cross" d="M 195 70 L 207 70"/>
+  <path class="cross" d="M 195 120 L 207 120"/>
+  <!-- REST API toward Prefect -->
+  <path class="cross" d="M 195 170 L 207 170"/>
+  <!-- Processor to internal stages -->
+  <path class="cross" d="M 387 148 L 399 148"/>
+  <!-- RAW_EXT to stg_* -->
+  <path class="cross" d="M 579 158 L 591 158"/>
+  <!-- ANALYTICS marts to BI: channel y=36 under box tops -->
+  <path class="cross" d="M 813 36 L 1018 36 L 1018 72 L 1029 72"/>
+  <!-- MCP stack toward AI agent -->
+  <path class="cross" d="M 1011 168 L 1029 168"/>
+
+  <!-- Spine + stage labels -->
+  <text x="297" y="248" text-anchor="middle" class="ld">extract / load</text>
+  <text x="489" y="248" text-anchor="middle" class="ld">Snowflake</text>
+  <text x="705" y="248" text-anchor="middle" class="ld">dbt</text>
+  <text x="921" y="248" text-anchor="middle" class="ld">expose</text>
+  <text x="1113" y="248" text-anchor="middle" class="ld">use</text>
+  <path class="spine" d="M 105 264 L 195 264 L 207 264 L 387 264 L 399 264 L 579 264 L 591 264 L 819 264 L 831 264 L 1011 264 L 1023 264 L 1113 264"/>
+  <text x="597" y="282" text-anchor="middle" class="elt">ELT pipeline (Snowflake + dbt)</text>
+
+  <rect x="15" y="292" width="1198" height="44" rx="3" fill="#fafafa" stroke="#ddd" stroke-width="1"/>
+  <text x="24" y="312" class="ld">Solid arrows: data / control flow. Prefect in Ingestion schedules the Dockerized Python jobs and separate REST-to-stage flows. COPY INTO lands staged files into RAW_EXT. Dashed frame: all dbt models share tests and source freshness.</text>
+  <text x="24" y="328" class="lm">Access is how humans and agents reach the project: dbt Cloud (CI) and MCP (manifest + tools). BI dashboards and agents consume ANALYTICS tables.</text>
+</svg>

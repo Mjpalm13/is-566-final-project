@@ -13,7 +13,7 @@ ENABLE_CLEANUP = os.getenv("PROCESSOR_ENABLE_CLEANUP", "true").lower() == "true"
 
 
 # The extract section below is complete. Your job: implement the
-# COPY INTO and cleanup orchestration in the TODO section (Task 2).
+# COPY INTO and cleanup orchestration (Task 2).
 def run_once():
     from etl.extract import extract_table_data, extract_chat_logs
     from etl.load import upload_dataframe_to_stage, copy_stage_to_table, clean_stage
