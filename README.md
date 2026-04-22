@@ -152,27 +152,41 @@ Synthetic **Postgres** orders + **Mongo** chats → **Python ETL** → Snowflake
 
 ## Key metrics
 
-Row counts were verified with **`dbt show --inline "select count(*) …"`** against **`source()`** / **`ref()`** on **2026-04-22**; the full **`dbt build`** + **`dbt test`** pass (**26 / 26**) was re-verified on **2026-04-22** in the same environment. Equivalent standalone SQL (adjust `USE DATABASE` if needed) is in **`scripts/portfolio_metrics.sql`**.
+This section mixes two kinds of metrics:
 
-| Metric | Value | How |
-|--------|------:|-----|
-| Rows in **`RAW_EXT.orders_raw`** | **42,450** | `dbt show` on `source('real_time','orders_raw')` |
-| Rows in **`RAW_EXT.order_details_raw`** | **163,805** | `dbt show` on `source('real_time','order_details_raw')` |
-| Rows in **`RAW_EXT.chat_logs_raw`** | **580** | `dbt show` on `source('real_time','chat_logs_raw')` |
-| Rows in **`RAW_EXT.web_analytics_raw`** | **150** | `dbt show` on `source('web_analytics','web_analytics_raw')` |
-| Rows in **`old_mktg.sales_order_raw`** | **31,465** | `dbt show` on `source('ecom_source','sales_order_raw')` |
-| Rows in **`adventure_prod_db.customer_prod_db`** | **19,119** | `dbt show` on `source('adventure_db','customer_prod_db')` |
-| Rows in **`stg_adventure_db__customers`** | **19,119** | `dbt show` on `ref('stg_adventure_db__customers')` (after `dbt build`) |
-| Rows in **`stg_real_time__chat_logs`** | **580** | `dbt show` on `ref('stg_real_time__chat_logs')` (after `dbt build`) |
-| Rows in **`stg_ecom__sales_orders`** | **73,915** | `dbt show` on `ref('stg_ecom__sales_orders')` (after `dbt build`) |
-| **`dbt test`** (local) | **26 / 26 passed** | `uv run dbt test` → `Done. PASS=26 ... TOTAL=26` (after `dbt build`) |
-| `dbt build` wall time (local, full project) | **~15 s** | Single run, laptop + Snowflake; yours will vary |
-| Generator batch size (orders) | **50** / **10s** interval | `compose.yml` → `ORDER_BATCH_SIZE`, `GENERATION_INTERVAL_SEC` |
-| **dbt** models | **18** | `dbt ls --resource-type model` (lines starting with `adventure.`) |
-| **dbt** data tests | **26** | `dbt ls --resource-type test` (lines starting with `adventure`) |
-| **dbt** source tables declared | **13** (across **5** `sources:` blocks) | `dbt/models-m1/staging/sources.yml` + `dbt/models-m2/staging/web_analytics/sources.yml` |
+1. **Stable project metrics** (model/test counts, sources declared, MCP-exposed models)
+2. **Runtime/data snapshot metrics** (row counts, wall time), which can change depending on how long generators and ingestion flows have been running
+
+Snapshot values below were measured in my local environment on **2026-04-22**. Equivalent standalone SQL (adjust `USE DATABASE` if needed) is in **`scripts/portfolio_metrics.sql`**.
+
+### Stable project metrics
+
+| Metric | Value | How measured |
+|--------|------:|-------------|
+| **dbt** models | **18** | `dbt ls --resource-type model` |
+| **dbt** data tests | **26** | `dbt ls --resource-type test` |
+| **Test pass rate** (local) | **26 / 26 passed** | `uv run dbt test` after `dbt build` |
+| **Sources declared** | **5** source blocks / **13** source tables | `dbt/models-m1/staging/sources.yml` + `dbt/models-m2/staging/web_analytics/sources.yml` |
 | Models listed via MCP `list` | **18** | `mcp/demo_client.py` output |
 | Web analytics freshness SLA | **Warn 12h / error 24h** since event | `dbt/models-m2/staging/web_analytics/sources.yml` |
+
+### Example runtime and data snapshot
+
+These values are representative examples, not fixed constants.
+
+| Metric | Example value | How measured |
+|--------|--------------:|-------------|
+| Records in **`RAW_EXT.orders_raw`** | **42,450** | `dbt show` on `source('real_time','orders_raw')` |
+| Records in **`RAW_EXT.order_details_raw`** | **163,805** | `dbt show` on `source('real_time','order_details_raw')` |
+| Records in **`RAW_EXT.chat_logs_raw`** | **580** | `dbt show` on `source('real_time','chat_logs_raw')` |
+| Records in **`RAW_EXT.web_analytics_raw`** | **150** | `dbt show` on `source('web_analytics','web_analytics_raw')` |
+| Records in **`old_mktg.sales_order_raw`** | **31,465** | `dbt show` on `source('ecom_source','sales_order_raw')` |
+| Records in **`adventure_prod_db.customer_prod_db`** | **19,119** | `dbt show` on `source('adventure_db','customer_prod_db')` |
+| Records in **`stg_adventure_db__customers`** | **19,119** | `dbt show` on `ref('stg_adventure_db__customers')` (after `dbt build`) |
+| Records in **`stg_real_time__chat_logs`** | **580** | `dbt show` on `ref('stg_real_time__chat_logs')` (after `dbt build`) |
+| Records in **`stg_ecom__sales_orders`** | **73,915** | `dbt show` on `ref('stg_ecom__sales_orders')` (after `dbt build`) |
+| `dbt build` wall time (local, full project) | **~15 s** | One timed run; varies by machine and Snowflake state |
+| Generator configuration | **50** orders / **10s** interval | `compose.yml` → `ORDER_BATCH_SIZE`, `GENERATION_INTERVAL_SEC` |
 
 **Reproduce counts:** run the `SELECT` statements in **`scripts/portfolio_metrics.sql`** in Snowflake, or the matching `dbt show --inline` calls from **`dbt/`** with your `.env` loaded. **dbt Cloud** job history remains the source of truth for scheduled production runs.
 
