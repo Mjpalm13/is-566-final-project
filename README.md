@@ -12,8 +12,6 @@ Quick read: **Sources → Ingestion → Data warehouse (Snowflake) → Transform
 
 ![Architecture diagram](screenshots/architecture.svg)
 
-*Raster copy (slides / LMS that disallow SVG): `screenshots/architecture.png` — same diagram, exported from the SVG.*
-
 **Caption:** **Ingestion** uses **Prefect** to schedule a Dockerized **Python processor** (plus a REST ingestion flow) that lands files in Snowflake **internal stages**. Snowflake loads those into **`RAW_EXT`** via **`COPY INTO`**. **dbt** builds **`stg_*` → `int_*` → `ANALYTICS`**, with **tests + source freshness (all models)**. **Access** is through **dbt Cloud** (CI/CD + schedules) and **MCP (SSE :8000)**. **Consumers** are **BI dashboards** and **AI agents**.
 
 <details>
