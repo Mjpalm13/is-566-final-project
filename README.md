@@ -215,11 +215,3 @@ See **[technical_decisions.md](technical_decisions.md)** for Snowflake vs altern
 ## Course reference
 
 Original milestone instructions (authoritative): [IS 566 final project instructions](https://github.com/byu-is-566/is-566-11-final-project-instuctions).
-
-**Course doc numbering:** Some versions of the assignment list two different subsections as **“5.3”**. In this repository they map to: **(A)** Snowflake / README metrics and **`scripts/portfolio_metrics.sql`**, and **(B)** design rationale in **`technical_decisions.md`**.
-
-**Templates vs deliverables:** Files under **`templates/`** keep instructional `[TODO]` placeholders on purpose. Graded / portfolio content lives in **`README.md`**, **`technical_decisions.md`**, **`dbt/agent_access_reflection.md`**, and **`screenshots/`**.
-
-### Portfolio screenshot (Task 5)
-
-After you **push** to GitHub, open the rendered README on github.com and save **`screenshots/m3_task5.png`** (first screen + architecture visible). *Not included here because you asked not to push from this environment.*
